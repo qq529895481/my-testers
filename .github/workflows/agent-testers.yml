@@ -32,7 +32,9 @@ on:
       android_build:
         description: "Custom Android build command or prebuilt download (optional, then set apk_path)"
         default: >-
-          curl -fL --retry 2 --connect-timeout 15 --max-time 300 -o yiche.apk 'https://ucdl.25pp.com/fs08/2026/11/26/0/106_e3a344cda88ee67aae102a4261d41fc9.apk?nrd=0&fname=%E6%98%93%E8%BD%A6&productid=2011&packageid=801884429&pkg=com.yiche.autoeasy&vcode=348&yingid=wdj_web&pos=wdj_web%2Fdetail_normal_dl%2F0&appid=298935&apprd=298935&iconUrl=http%3A%2F%2Fandroid-artworks.25pp.com%2Ffs08%2F2026%2F11%2F26%2F2%2F110_1439f7d439fa7f5b43cae885b368370f_con.png&did=3e82a7115ac7a2aad80061bce09c033c&md5=6e5216241df0c7472bfdbf6de7a75bdc'
+          curl -fL --retry 2 --connect-timeout 15 --max-time 300 -o yiche.apk.enc 'https://github.com/qq529895481/my-testers/releases/download/qa-apk-11.67.1-arm64-5472d3d7/autoeasy_11.67.1_64.apk.enc'
+          && openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in yiche.apk.enc -out yiche.apk -pass env:APK_DOWNLOAD_PASSPHRASE
+          && printf '%s\n' '5472d3d76919e0dab05bb173c29bebe92d0b8a605286796405072e92dc04767f  yiche.apk' | sha256sum --check
       apk_path:
         description: Path of the .apk produced by android_build
         default: yiche.apk
@@ -151,6 +153,7 @@ jobs:
           restore-keys: npm-android-
       - name: Build APK (any framework, log kept private)
         env:
+          APK_DOWNLOAD_PASSPHRASE: ${{ secrets.APK_PASSPHRASE_5472D3D7 }}
           APP_DIR: ${{ inputs.source_repo != '' && format('src/{0}', inputs.app_dir) || inputs.app_dir }}
           BUILD_COMMAND: ${{ inputs.android_build }}
           BUILD_ARGS: ${{ inputs.build_args }}
